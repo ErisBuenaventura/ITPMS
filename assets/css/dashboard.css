@@ -54,7 +54,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: 
 
 /* ============ buttons ============ */
 .btn { display: inline-flex; align-items: center; gap: 6px; justify-content: center; padding: 9px 16px; border-radius: 8px; border: none; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity .15s, background .15s; }
-.btn svg { width: 15px; height: 15px; }
+.btn svg { width: 15px; height: 15px; flex-shrink: 0; }
 .btn-primary { background: var(--accent); color: #fff; }
 .btn-primary:hover { background: #274d74; }
 .btn-ghost { background: #EDEFF3; color: var(--ink); }
@@ -76,10 +76,13 @@ html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: 
 
 /* ============ panel / table ============ */
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-.panel-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #EDEFF3; }
+.panel-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #EDEFF3; }
 .panel-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; margin: 0; }
 .panel-sub { font-size: 12px; color: #8A8F98; }
-.panel-head-right { display: flex; align-items: center; gap: 10px; }
+.panel-head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.panel-actions .btn,
+.panel-head-right > .btn { white-space: nowrap; }
 .chip-clear { display: inline-flex; align-items: center; gap: 4px; background: #EDEFF3; border: none; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .chip-clear svg { width: 12px; height: 12px; }
 
@@ -206,6 +209,23 @@ html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: 
 
 /* Mobile: tables become stacked cards instead of horizontal-scroll grids */
 @media (max-width: 640px) {
+  /* --- panel header: title on top, then search, then buttons --- */
+  .panel-head { padding: 14px 16px; align-items: stretch; }
+  .panel-head h2 { width: 100%; }
+  .panel-head-right { width: 100%; flex-direction: column; align-items: stretch; gap: 10px; }
+  .search-box { width: 100%; }
+  .search-box input { width: 100%; }
+  .panel-actions { width: 100%; }
+  .panel-actions .btn { flex: 1 1 calc(50% - 8px); }
+  .panel-actions #btnNewProject { flex: 1 1 100%; }
+  #projectsCount { width: 100%; }
+
+  /* Quick Requests header: two buttons side by side, count underneath */
+  #view-requests .panel-head-right { flex-direction: row; flex-wrap: wrap; }
+  #view-requests .panel-head-right .btn { flex: 1 1 calc(50% - 8px); }
+  #view-requests .panel-sub { width: 100%; }
+
+  /* --- table -> stacked cards --- */
   .table-scroll { overflow: visible; }
   .proj-table { min-width: 0; }
   .proj-table thead { display: none; }
@@ -214,10 +234,15 @@ html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: 
   .proj-table td { padding: 8px 0; border-bottom: 1px dashed #EDEFF3; }
   .proj-table td:last-child { border-bottom: none; }
   .proj-table td::before { content: attr(data-label); display: block; font-size: 10.5px; color: #8A8F98; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
-  .col-no { display: none; }
-  .col-actions { display: flex; gap: 4px; padding-top: 10px !important; }
-  .col-actions::before { display: none; }
-  .panel-head { padding: 14px 16px; }
+
+  /* td.col-* (0,2,1) beats the generic .proj-table td (0,1,1) rules above */
+  .proj-table td.col-no { display: none; }
+  .proj-table td.col-actions { display: flex; gap: 4px; padding-top: 10px; }
+  .proj-table td.col-actions::before { display: none; }
+  .proj-table td.col-progress,
+  .proj-table td.col-status { width: 100%; }
+  .proj-table td select { width: 100%; }
+
   .modal-head { padding: 14px 16px; }
   .view-details, .modal-form .form-grid, .view-chart { padding: 16px; }
 }
