@@ -117,21 +117,19 @@ function exportAllProjectsAsText() {
   }
 }
 
-// Export all projects — generates the fixed 10-slide MANCOM report from the backend
 function exportAllProjectsAsPpt() {
   if (!state.projects || state.projects.length === 0) { showToast('No projects to export.', true); return; }
-  try {
-    const url = `${API_URL}&export=1&format=pptx`;
-    const a = document.createElement('a');
-    a.href = url;
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    showToast('Exporting MANCOM report…');
-  } catch (e) {
-    showToast('Failed to export PPT: ' + (e.message || e), true);
-  }
+  closeExportModal();
+  const box = document.createElement('div');
+  box.id = 'exportOverlay';
+  box.className = 'modal-overlay';
+  box.innerHTML = '<div class="modal-card" style="height:90vh"><iframe src="export_pptx.php?modal=1" title="Export PowerPoint report" style="border:0;width:100%;height:100%"></iframe></div>';
+  box.addEventListener('click', (e) => { if (e.target === box) closeExportModal(); });
+  document.body.appendChild(box);
+}
+
+function closeExportModal() {
+  document.getElementById('exportOverlay')?.remove();
 }
 
 function badgeHtml(status) {
