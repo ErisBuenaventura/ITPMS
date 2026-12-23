@@ -44,7 +44,7 @@ let lineChart2026Instance = null;
 
 function drawLineChart2026() {
   const allLabels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const counts = new Array(12).fill(0);
+  const names = allLabels.map(() => []);   // project names per month
 
   projects.forEach(p => {
     const sd = p.start_date || p.created_at;
@@ -52,17 +52,15 @@ function drawLineChart2026() {
     const d = new Date(sd.replace(' ', 'T'));
     if (isNaN(d)) return;
     if (d.getFullYear() !== 2026) return;
-    counts[d.getMonth()]++;
+    names[d.getMonth()].push(p.name);
   });
 
-  // determine last month to display: last month with any project, otherwise current month
-  let lastIndex = counts.map((c, i) => ({c,i})).filter(x=>x.c>0).map(x=>x.i).pop();
+  // last month to display: last month with any project, otherwise current month
+  let lastIndex = names.map((list, i) => (list.length ? i : -1)).filter(i => i >= 0).pop();
   if (lastIndex === undefined) lastIndex = new Date().getMonth();
-  // ensure at least Jan is shown
-  lastIndex = Math.max(0, lastIndex);
 
   const labels = allLabels.slice(0, lastIndex + 1);
-  const data = counts.slice(0, lastIndex + 1);
+  const data = names.slice(0, lastIndex + 1).map(list => list.length);
 
   const ctx = document.getElementById('monthlyLineChart')?.getContext?.('2d');
   if (!ctx) return;
@@ -70,12 +68,32 @@ function drawLineChart2026() {
   if (lineChart2026Instance) {
     lineChart2026Instance.data.labels = labels;
     lineChart2026Instance.data.datasets[0].data = data;
+    lineChart2026Instance.data.datasets[0].names = names;
     lineChart2026Instance.update();
   } else {
     lineChart2026Instance = new Chart(ctx, {
       type: 'line',
-      data: { labels, datasets: [{ label: 'Projects started', data: data, borderColor: '#2F5D8A', backgroundColor: '#2F5D8A22', tension: 0.35, fill: true, pointRadius: 3 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0, stepSize: 1 }, grid: { color: '#E4E7EC' } }, x: { grid: { display: false } } } }
+      data: { labels, datasets: [{ label: 'Projects started', data, names, borderColor: '#2F5D8A', backgroundColor: '#2F5D8A22', tension: 0.35, fill: true, pointRadius: 3 }] },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            displayColors: false,
+            callbacks: {
+              // one line per project in the hovered month
+              label: c => c.dataset.names[c.dataIndex].length
+                ? c.dataset.names[c.dataIndex].map(n => '• ' + n)
+                : 'No projects started'
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0, stepSize: 1 }, grid: { color: '#E4E7EC' } },
+          x: { grid: { display: false } }
+        }
+      }
     });
   }
 }
